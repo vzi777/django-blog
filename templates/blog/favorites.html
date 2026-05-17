@@ -1,0 +1,44 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h2 class="section-title">我的收藏</h2>
+
+<!-- 收藏统计 -->
+<p class="result-info">
+    共 {{ posts.count }} 篇收藏文章
+</p>
+
+{% if posts %}
+    <div class="article-grid">
+        {% for post in posts %}
+        <a href="{% url 'blog:post_detail' post.pk %}" class="card-link">
+            <div class="article-card">
+                <div class="card-content">
+                    <span class="card-category">{{ post.category.name }}</span>
+                    <h3>{{ post.title }}</h3>
+                    <p>{{ post.summary|truncatechars:80 }}</p>
+                    <div class="card-footer">
+                        <span class="card-date">{{ post.created_at|date:"Y-m-d" }}</span>
+                        {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'blog:toggle_favorite' post.pk %}" class="fav-form">
+                            {% csrf_token %}
+                            <button type="submit" class="fav-btn-small">
+                                &#x2665;
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-favorites">
+        <p class="empty-tip">你还没有收藏任何文章。</p>
+        <a href="{% url 'blog:index' %}" class="back-to-home">去首页浏览文章 →</a>
+    </div>
+{% endif %}
+{% endblock %}

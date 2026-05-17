@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}个人博客{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'blog/css/index.css' %}" />
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<!-- 导航栏 -->
+<header class="navbar">
+    <a href="/" class="logo">个人博客</a>
+    <nav>
+        <a href="/">首页</a>
+
+        {% if user.is_authenticated %}
+            {# 已登录：显示用户名和登出按钮（user 是 Django 自动注入的） #}
+            <a href="{% url 'blog:favorites' %}">我的收藏</a>
+            <span class="user-name">{{ user.username }}</span>
+            <form action="{% url 'blog:logout' %}" method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="login-out-btn">登出</button>
+            </form>
+        {% else %}
+            {# 未登录：显示登录和注册链接 #}
+            <a href="{% url 'blog:login' %}">登录</a>
+            <a href="{% url 'blog:register' %}">注册</a>
+        {% endif %}
+    </nav>
+</header>
+
+<!-- Messages 消息提示 -->
+{% if messages %}
+<div class="messages-container">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- 主内容区（子模板填充） -->
+<main class="container">
+    {% block content %}
+    {% endblock %}
+</main>
+
+<!-- 页脚 -->
+<footer class="footer">
+    <p>© 2026 个人博客. Powered by Django.</p>
+</footer>
+</body>
+</html>
